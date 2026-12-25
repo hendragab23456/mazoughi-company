@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10" dir="rtl">
 
-```
+
     <div class="w-full max-w-md">
 
         {{-- Logo --}}

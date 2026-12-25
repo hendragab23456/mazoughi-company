@@ -33,9 +33,7 @@
             <h2 class="text-xl font-bold text-gray-800 mb-5">
                 تحديد فترة التقرير
             </h2>
-
-            <form method="GET" action="{{ route('reports.index') }}"
-                  class="grid grid-cols-1 md:grid-cols-3 gap-4">
+     <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="console.log('REPORT FORM SUBMITTED');">
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">

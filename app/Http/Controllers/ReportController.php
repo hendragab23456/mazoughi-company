@@ -9,36 +9,38 @@ class ReportController extends Controller
 {
     public function index(Request $request)
     {
-        $from = $request->input('from');
-        $to = $request->input('to');
+        $from = $request->query('from');
+        $to = $request->query('to');
 
         $query = Transaction::where('status', 'approved');
 
-        if ($from) {
+        if (!empty($from)) {
             $query->whereDate('transaction_date', '>=', $from);
         }
 
-        if ($to) {
+        if (!empty($to)) {
             $query->whereDate('transaction_date', '<=', $to);
         }
 
         $transactions = $query
-            ->latest('transaction_date')
-            ->latest()
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('id')
             ->get();
+
+        $expenseTypes = [
+            'expense',
+            'worker_payment',
+            'advance',
+            'material_purchase',
+            'transport',
+        ];
 
         $totalIncome = $transactions
             ->where('type', 'income')
             ->sum('amount');
 
         $totalExpenses = $transactions
-            ->whereIn('type', [
-                'expense',
-                'worker_payment',
-                'advance',
-                'material_purchase',
-                'transport',
-            ])
+            ->whereIn('type', $expenseTypes)
             ->sum('amount');
 
         $cashIncome = $transactions
@@ -48,13 +50,7 @@ class ReportController extends Controller
 
         $cashExpenses = $transactions
             ->where('account_type', 'cash')
-            ->whereIn('type', [
-                'expense',
-                'worker_payment',
-                'advance',
-                'material_purchase',
-                'transport',
-            ])
+            ->whereIn('type', $expenseTypes)
             ->sum('amount');
 
         $cashBalance = $cashIncome - $cashExpenses;
@@ -66,13 +62,7 @@ class ReportController extends Controller
 
         $bankExpenses = $transactions
             ->where('account_type', 'bank')
-            ->whereIn('type', [
-                'expense',
-                'worker_payment',
-                'advance',
-                'material_purchase',
-                'transport',
-            ])
+            ->whereIn('type', $expenseTypes)
             ->sum('amount');
 
         $bankBalance = $bankIncome - $bankExpenses;
